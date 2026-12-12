@@ -1,0 +1,23 @@
+# Personal planning notes
+TODO.md
+PLAN.md
+
+# Build output
+build/
+dist/
+*.egg-info/
+*.whl
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store

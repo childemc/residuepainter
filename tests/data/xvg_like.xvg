@@ -1,0 +1,11 @@
+# This file was created by a simulation package
+# Command line:
+#   gmx rmsf -f traj.xtc -s topol.tpr -res
+@    title "RMS fluctuation"
+@    xaxis  label "Residue"
+@    yaxis  label "(nm)"
+@TYPE xy
+   1    0.1500
+   2    0.0900
+
+   3    0.0700

@@ -1,0 +1,44 @@
+# Build with ChimeraX:  chimerax --nogui --exit --cmd "devel build . exit true"
+# Install for testing:  chimerax --nogui --exit --cmd "devel install . exit true"
+
+[build-system]
+requires = ["ChimeraX-BundleBuilder>=1.6.0", "setuptools>=77.0"]
+build-backend = "chimerax.bundle_builder.cx_pep517"
+
+[project]
+name = "ChimeraX-ResiduePainter"
+version = "0.9"
+description = "Paint per-residue data onto structures as color, worm thickness, atom size and labels"
+readme = "README.md"
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
+authors = [{ name = "Matthew Childers" }]
+dependencies = [
+    "ChimeraX-Core ~=1.12",
+    "ChimeraX-UI ~=1.0",
+    "ChimeraX-Atomic ~=1.0",
+]
+# ChimeraX's bundle builder fills these in. Classifiers must not be set here; see [chimerax].
+dynamic = ["classifiers", "requires-python"]
+
+[project.urls]
+Home = "https://github.com/childemc/residuepainter"
+Issues = "https://github.com/childemc/residuepainter/issues"
+
+[chimerax]
+# Keep the package name chimerax.residue_painter, which saved sessions refer to.
+module-name-override = "residue_painter"
+min-session-version = 1
+max-session-version = 1
+categories = ["Depiction"]
+# Python classifiers go here, not in [project]. The bundle builder adds the usual ChimeraX
+# ones (audience, topics, platforms). No License classifier: setuptools refuses one
+# alongside the license expression above.
+classifiers = ["Development Status :: 4 - Beta"]
+
+[chimerax.package-data]
+"src/" = ["docs/user/tools/residue_painter.html"]
+
+[chimerax.tool."Residue Painter"]
+category = "Depiction"
+description = "Paint per-residue data as color, worm thickness, atom size and labels"

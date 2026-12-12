@@ -1,0 +1,4 @@
+chain resname resid rmsf
+A ALA 1 0.55
+A GLY 2 0.37
+A SER 3 0.26

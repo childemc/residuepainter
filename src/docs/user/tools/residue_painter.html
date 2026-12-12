@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tool: Residue Painter</title>
+</head>
+<body>
+<h3>Tool: Residue Painter</h3>
+
+<p>Residue Painter shows per-residue numbers (for example RMSF, or a
+difference between simulations) on a structure as color, worm thickness,
+atom size, or labels, optionally filtered to a range of values. Open it from
+<b>Tools &rarr; Depiction &rarr; Residue Painter</b>.</p>
+
+<h4>Input files</h4>
+<p>Text with one residue per line, with columns separated by commas, tabs,
+or spaces (a mix of spaces and tabs is fine). Columns: an optional chain
+column, a residue number column, and one or more value columns. A header
+row is optional. If the file has no chain column, choose
+<i>(none: one chain for all rows)</i> and pick the chain to use; by default
+this is the structure's chain, or <i>(no chain ID)</i>.</p>
+<pre>
+chain,residue,rmsf
+A,1,5.53
+A,2,3.72
+,3,2.59
+</pre>
+<ul>
+<li>Residue numbers must be integers.</li>
+<li>A blank chain, or <code>n/a</code>, <code>nan</code> or <code>-</code>,
+means the residue has no chain ID (common in AMBER output). A blank chain
+only matches residues without a chain ID in the model.</li>
+<li>A value that is blank, <code>nan</code>, <code>-</code>, <code>NA</code> or
+<code>N/A</code> (in any case) means the residue has no value in that dataset; it is
+painted with the no-data color and size. In a space-separated file, write
+<code>nan</code> or <code>-</code>, since a blank cell can't be seen there. The import
+window and the matching report say how many values are missing.</li>
+<li>Any other value that isn't a number rejects the whole file; the error names the
+line. A value column with no numbers at all can't be imported.</li>
+<li>Lines starting with <code>#</code> or <code>@</code> are comments (so GROMACS
+<code>.xvg</code> files work). A <code>#</code> line just before the data
+that names every column is used as the header.</li>
+</ul>
+<p>The import window checks the file as you choose columns. The line above the
+<b>Import</b> button says how many residues will be imported, or names the line
+with the first problem. Preview rows are labeled with their line numbers, and
+each column is tinted by its role (chain, residue, value).</p>
+<p>When you click <b>Load...</b>, an import window shows a preview. Choose
+the delimiter, whether the first row is a header, and which columns hold the
+chain, the residue number, and the values. Each value column becomes its own
+dataset.</p>
+
+<h4>The window</h4>
+<ul>
+<li><b>Structure</b> &ndash; the model the tool applies to.</li>
+<li><b>Datasets</b> &ndash; every loaded dataset, how many of its residues
+matched the structure, and its data range. A &#9888; in <b>Problems</b> means
+some lines didn't match: residues not in the model, lines with no chain when
+the model has chains, residues the model has more than once (same chain and
+number), or a residue listed twice in the file. Double-click the row, or use
+<b>More &rarr; Show matching problems...</b>, for the list.</li>
+<li><b>Map min / Map max</b> &ndash; the values mapped to the ends of the
+palette and sizes. Double-click to edit. Values outside the range get the end
+color or size. <b>More &rarr; Reset range to data</b> returns to the data's
+minimum and maximum.</li>
+<li><b>More &rarr; Write to B-factor...</b> &ndash; copies the selected dataset
+into every atom's B-factor so the values are kept if you save a PDB file.</li>
+</ul>
+
+<h4>Display</h4>
+<p>Check a row, choose which dataset drives it, then click <b>Apply</b>.
+Each row can use a different dataset. Unchecking a row and clicking Apply
+undoes it. The first time you load data, the Color row is turned on for
+you.</p>
+<ul>
+<li><b>Color</b> &ndash; a palette, the color for residues without data
+(<b>Grey</b> and <b>Black</b> set it quickly), and whether to color ribbons,
+atoms and the molecular surface.
+<b>Edit...</b> opens the palette editor, where you can add, move and remove
+color stops, save the palette under a name (it then appears in the list
+next time), and import or export palette files to share them.
+<br>The palettes under <i>Colorblind-safe (Okabe-Ito)</i> use the Okabe-Ito
+colors, which stay distinguishable for people with color-vision deficiencies.
+The diverging ones (for signed data), OI Blue-Vermillion and OI Green-Purple,
+have a near-white middle, and a <i>(grey middle)</i> version that stands out
+better on a white background. The sequential ones (for all-positive data such
+as RMSF) get steadily darker: OI Heat, OI Deep Blue, and a white-to-color
+palette for each Okabe-Ito color.
+<br>The <i>Traditional</i> group has familiar scales: Blue-White-Red (RdBu),
+Blue-Grey-Red, Orange-Purple (PuOr), Viridis, Inferno, Cividis and Grayscale.
+Your own palettes are listed under <i>My palettes</i>.</li>
+<li><b>Worm</b> &ndash; ribbon thickness from the smallest to the largest
+size. <i>magnitude</i> sizes by the absolute value, for signed data.</li>
+<li><b>Atoms</b> &ndash; shows the heavy atoms of residues with data sized by
+value, with the same options, as <i>ball &amp; stick</i> (bonds stay visible
+as sticks) or space-filling <i>spheres</i>. For ball &amp; stick the
+structure's ball scale is set to 1 so the balls are the sizes you chose; it is
+put back when you uncheck Atoms, switch to spheres, or click Reset.</li>
+<li><b>Labels</b> &ndash; label residues with their values, all of them or
+only the top N by absolute value.</li>
+<li><b>Filter</b> &ndash; choose a dataset and keep only residues whose value
+in it is from the low bound to the high bound (both included). Leave a bound
+blank for no limit, e.g. a low bound of 1.5 alone keeps values of 1.5 and
+above; with both blank, it keeps the residues that have data in that dataset.
+The filter applies to every row above, whatever dataset they paint with: for
+example, color by RMSF but only where another column is at least 0.5.
+Residues that don't pass, including those without a value in the filter
+dataset, are painted as having no data (the no-data color, the smallest worm
+and atom size, and no label). The data itself is not changed; turn the filter
+off and Apply to see everything again.</li>
+</ul>
+<p><b>Show legend</b> adds (or updates) a color key for the Color row, with
+a title above it, and a size key for each applied Worm or Atoms row.
+<b>Reset</b> returns the structure to default colors and styles and removes
+the legend.</p>
+<p>A <b>size key</b> is a row of circles, one at each label value. Each
+circle is as wide as the worm (or ball) at that value, drawn at the scale the
+structure is shown at, so the circles grow and shrink as you zoom. They take
+the palette's colors when the Color row paints the same dataset, and are grey
+otherwise. Size keys sit above the color key and move with it; beside a
+vertical key, they sit to its side.</p>
+<p>A structure is 3D and the key is flat, so the circles match one depth: the
+center of rotation, as for ChimeraX's own <code>scalebar</code>. With the
+usual perspective camera, worm nearer to you looks thicker than its circle and
+worm farther away thinner. For exact sizes everywhere, use an orthographic
+camera (<code>camera ortho</code>).</p>
+<p><b>Legend options...</b> opens a small window that can stay open while you
+work. Changes update a legend that is already shown.</p>
+<ul>
+<li><b>Title</b> &ndash; leave it blank to use the dataset name.</li>
+<li><b>Labels</b> &ndash; how many evenly spaced value labels, including both
+ends, and the number of decimal places (<i>auto</i> picks enough to show each
+value accurately).</li>
+<li><b>Font size</b>, <b>Bold</b>, and which side of the key the labels go
+on.</li>
+<li><b>Size keys</b> &ndash; whether to show the Worm and Atoms size keys.
+They use the same labels, decimals and font as the color key.</li>
+<li><b>Place with mouse</b> &ndash; while it is on, right-drag a box in the
+graphics to place and size the key. A box taller than it is wide makes a
+vertical key. Right-drag the middle of the key to move it without resizing.
+The title follows the key. Click the button again (or close the window) to
+get your usual right-mouse action back.</li>
+<li><b>Save summary (.txt)...</b> &ndash; a plain-text record of the
+dataset, mapping range, palette stops with their values and colors, the
+labels and the no-data color, e.g. for a methods section. Each size key adds
+its mapping and the radius and diameter (in &Aring;) at each circle; these
+don't depend on the zoom.</li>
+<li><b>Save image (.svg)...</b> &ndash; the legend as a vector image for
+figures, laid out as on screen (proportions, orientation, label side, font and
+ticks). Size key circles are saved at the current zoom. Label and border
+colors that ChimeraX picks to contrast the background are saved as black.</li>
+</ul>
+<p>Every change is made with ordinary ChimeraX commands, which appear in the
+Log. Datasets and settings are saved in ChimeraX sessions.</p>
+</body>
+</html>
